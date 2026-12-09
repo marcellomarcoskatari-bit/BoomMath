@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoomMath 3D - Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="contenedor-principal">
+    <!-- VISTA 1: BIENVENIDA Y ACCESO -->
+    <section id="vista-auth" class="tarjeta">
+      <span class="etiqueta">BOOMMATH ARCADE · LOGIN</span>
+      <h1>Bienvenido a BoomMath</h1>
+      <p class="subtitulo">
+        Inicia sesión o crea tu cuenta para guardar tu progreso y niveles en la nube.
+      </p>
+
+      <div class="pestanas">
+        <button id="tab-login" class="pestana activa" type="button">Iniciar sesión</button>
+        <button id="tab-registro" class="pestana" type="button">Crear cuenta</button>
+      </div>
+
+      <form id="form-auth" class="formulario">
+        <div id="grupo-nombre" class="campo oculto">
+          <label for="nombre">Nombre</label>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            placeholder="Ej. Carlos Mendoza"
+            minlength="2"
+            maxlength="40"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="correo">Correo electrónico</label>
+          <input
+            type="email"
+            id="correo"
+            name="correo"
+            placeholder="ejemplo@correo.com"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="password">Contraseña</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Mínimo 6 caracteres"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <button id="btn-submit" class="btn-primario" type="submit">Entrar</button>
+      </form>
+
+      <p id="mensaje-estado" class="mensaje" aria-live="polite"></p>
+    </section>
+
+    <!-- VISTA 2: PANTALLA PRINCIPAL PIXEL CON BOTÓN "JUGAR" GRANDE -->
+    <section id="vista-jugar" class="pantalla-pixel oculto">
+      <div class="barra-superior-pixel">
+        <span class="badge-pixel">BOOMMATH ARCADE</span>
+        <div class="grupo-botones-pixel">
+          <button id="btn-herramienta-jugar" class="btn-pixel" type="button">Herramienta</button>
+          <button id="btn-cerrar-sesion" class="btn-pixel-oscuro" type="button">Salir</button>
+        </div>
+      </div>
+
+      <div class="escena-interactiva">
+        <canvas id="canvas-jugar" class="canvas-pixel" width="960" height="500"></canvas>
+        <button id="btn-jugar-grande" class="btn-jugar-sobre-escena" type="button">JUGAR</button>
+      </div>
+    </section>
+
+    <!-- VISTA 3: MAPAS (MAPAS 1 A 4 DISPONIBLES) -->
+    <section id="vista-mapas" class="pantalla-pixel oculto">
+      <div class="barra-superior-pixel">
+        <span class="badge-pixel">JUGADOR: <strong id="hud-nombre-mapas">Jugador</strong></span>
+        <div class="grupo-botones-pixel">
+          <button id="btn-herramienta-mapas" class="btn-pixel" type="button">Herramienta</button>
+          <button id="btn-cerrar-sesion-mapas" class="btn-pixel-oscuro" type="button">Salir</button>
+        </div>
+      </div>
+
+      <div class="escena-interactiva">
+        <canvas id="canvas-mapas" class="canvas-pixel" width="960" height="500"></canvas>
+        <button id="btn-sel-mapa1" class="zona-mapa zona-mapa-1" type="button" aria-label="Mapa 1"></button>
+        <button id="btn-sel-mapa2" class="zona-mapa zona-mapa-2" type="button" aria-label="Mapa 2"></button>
+        <button id="btn-sel-mapa3" class="zona-mapa zona-mapa-3" type="button" aria-label="Mapa 3"></button>
+        <button id="btn-sel-mapa4" class="zona-mapa zona-mapa-4" type="button" aria-label="Mapa 4"></button>
+      </div>
+      <p id="aviso-mapas" class="pie-pixel">
+        <strong>Mapa 1:</strong> Errores y Ec. No Lineales · <strong>Mapa 2:</strong> Matrices · <strong>Mapa 3:</strong> Interpolación · <strong>Mapa 4:</strong> Programación Lineal.
+      </p>
+    </section>
+
+    <!-- VISTA 4: MINI TUTORIAL POR MAPA -->
+    <section id="vista-tutorial" class="tarjeta tarjeta-ancha oculto">
+      <div class="cabecera-lobby">
+        <div>
+          <span id="tutorial-etiqueta" class="etiqueta">MAPA 1</span>
+          <h2 id="tutorial-titulo">Mini Tutorial</h2>
+        </div>
+        <div class="grupo-botones-pixel">
+          <button id="btn-herramienta-tutorial" class="btn-pixel" type="button">Herramienta</button>
+          <button id="btn-cerrar-tutorial" class="btn-primario" type="button">Cerrar</button>
+        </div>
+      </div>
+
+      <p id="tutorial-subtitulo" class="subtitulo">
+        Revisa el formulario teórico, tablas y ejemplos resueltos. Al pulsar <strong>Cerrar</strong> verás los niveles del mapa.
+      </p>
+
+      <div id="tutorial-contenido"></div>
+
+      <div class="acciones-lobby">
+        <button id="btn-cerrar-tutorial-abajo" class="btn-primario" type="button">Cerrar</button>
+      </div>
+    </section>
+
+    <!-- VISTA 5: NIVELES DEL MAPA SELECCIONADO -->
+    <section id="vista-niveles-mapa" class="pantalla-pixel oculto">
+      <div class="barra-superior-pixel">
+        <span class="badge-pixel">
+          <strong id="hud-titulo-mapa-niveles">MAPA 1</strong> · NIVEL DESBLOQUEADO: <strong id="hud-nivel-max">1</strong>
+        </span>
+        <div class="grupo-botones-pixel">
+          <button id="btn-ver-tutorial-otra-vez" class="btn-pixel" type="button">Tutorial</button>
+          <button id="btn-volver-mapas" class="btn-pixel-oscuro" type="button">Mapas</button>
+          <button id="btn-herramienta-niveles" class="btn-pixel" type="button">Herramienta</button>
+          <button id="btn-cerrar-sesion-niveles" class="btn-pixel-oscuro" type="button">Salir</button>
+        </div>
+      </div>
+
+      <div class="escena-interactiva">
+        <canvas id="canvas-niveles" class="canvas-pixel" width="960" height="500"></canvas>
+        <div id="grid-botones-niveles" class="grid-botones-niveles"></div>
+      </div>
+      <p id="aviso-niveles" class="pie-pixel">Elige un nivel habilitado. Al completarlo se guarda en tu cuenta.</p>
+    </section>
+
+    <!-- VISTA 6: HERRAMIENTA MATEMÁTICA UX CON 4 OPCIONES DE MAPAS -->
+    <section id="vista-herramienta" class="tarjeta tarjeta-ancha oculto">
+      <div class="cabecera-lobby">
+        <div>
+          <span class="etiqueta">LABORATORIO INTERACTIVO DE CÁLCULO</span>
+          <h2>Herramienta por Mapas</h2>
+        </div>
+        <button id="btn-cerrar-herramienta" class="btn-primario" type="button">Cerrar</button>
+      </div>
+
+      <div class="tabs-herramienta-mapas">
+        <button id="tab-hm-1" class="btn-tab-mapa activa" type="button">1. Errores y No Lineales</button>
+        <button id="tab-hm-2" class="btn-tab-mapa" type="button">2. Matrices</button>
+        <button id="tab-hm-3" class="btn-tab-mapa" type="button">3. Interpolación</button>
+        <button id="tab-hm-4" class="btn-tab-mapa" type="button">4. Programación Lineal</button>
+      </div>
+
+      <!-- ==================== MAPA 1 ==================== -->
+      <div id="hm-panel-1" class="hm-panel">
+        <div class="barra-submetodos">
+          <button id="subtab-m1-errores" class="pestana activa" type="button">Teoría de Errores</button>
+          <button id="subtab-m1-biseccion" class="pestana" type="button">Bisección</button>
+          <button id="subtab-m1-newton" class="pestana" type="button">Newton-Raphson</button>
+          <button id="subtab-m1-puntofijo" class="pestana" type="button">Punto Fijo</button>
+        </div>
+
+        <div id="m1-box-errores" class="ejemplo-box">
+          <h4>Teoría de Errores (Ea, Er, Erp)</h4>
+          <div class="grid-inputs-herramienta">
+            <div class="campo">
+              <label for="err-x">Valor real (x)</label>
+              <input type="text" id="err-x" value="12.5" />
+            </div>
+            <div class="campo">
+              <label for="err-xtil">Valor aproximado (x̃)</label>
+              <input type="text" id="err-xtil" value="12.2" />
+            </div>
+          </div>
+          <div class="acciones-lobby">
+            <button id="btn-calc-errores" class="btn-primario" type="button">Calcular</button>
+          </div>
+          <div id="m1-proc-errores" class="procedimiento-box"></div>
+          <div id="m1-tabla-errores" class="tabla-wrap"></div>
+        </div>
+
+        <div id="m1-box-biseccion" class="ejemplo-box oculto">
+          <h4>Método de Bisección</h4>
+          <div class="grid-inputs-herramienta">
+            <div class="campo">
+              <label for="bis-fx">Función f(x)</label>
+              <input type="text" id="bis-fx" value="x^3 - x - 2" />
+            </div>
+            <div class="campo">
+              <label for="bis-vl">Límite inferior (Vl)</label>
+              <input type="text" id="bis-vl" value="1" />
+            </div>
+            <div class="campo">
+              <label for="bis-vs">Límite superior (Vs)</label>
+              <input type="text" id="bis-vs" value="2" />
+            </div>
+            <div class="campo">
+              <label for="bis-tol">Error tolerado (Ea%)</label>
+              <input type="text" id="bis-tol" value="0.5" />
+            </div>
+            <div class="campo">
+              <label for="bis-max">Máx. iteraciones</label>
+              <input type="text" id="bis-max" value="12" />
+            </div>
+          </div>
+          <div class="acciones-lobby">
+            <button id="btn-calc-biseccion" class="btn-primario" type="button">Ejecutar Bisección</button>
+          </div>
+          <div id="m1-proc-biseccion" class="procedimiento-box"></div>
+          <div id="m1-tabla-biseccion" class="tabla-wrap"></div>
+          <div id="m1-tabla-graf-biseccion" class="tabla-wrap"></div>
+          <canvas id="canvas-graf-biseccion" class="canvas-graf" width="760" height="300"></canvas>
+        </div>
+
+        <div id="m1-box-newton" class="ejemplo-box oculto">
+          <h4>Método de Newton-Raphson</h4>
+          <div class="grid-inputs-herramienta">
+            <div class="campo">
+              <label for="nr-fx">Función f(x)</label>
+              <input type="text" id="nr-fx" value="x^2 - 4" />
+            </div>
+            <div class="campo">
+              <label for="nr-x0">Valor inicial (x₀)</label>
+              <input type="text" id="nr-x0" value="3" />
+            </div>
+            <div class="campo">
+              <label for="nr-tol">Error tolerado (Ea%)</label>
+              <input type="text" id="nr-tol" value="0.1" />
+            </div>
+            <div class="campo">
+              <label for="nr-max">Máx. iteraciones</label>
+              <input type="text" id="nr-max" value="15" />
+            </div>
+          </div>
+          <div class="acciones-lobby">
+            <button id="btn-calc-newton" class="btn-primario" type="button">Ejecutar Newton-Raphson</button>
+          </div>
+          <div id="m1-proc-newton" class="procedimiento-box"></div>
+          <div id="m1-tabla-newton" class="tabla-wrap"></div>
+          <div id="m1-tabla-graf-newton" class="tabla-wrap"></div>
+          <canvas id="canvas-graf-newton" class="canvas-graf" width="760" height="300"></canvas>
+        </div>
+
+        <div id="m1-box-puntofijo" class="ejemplo-box oculto">
+          <h4>Método de Punto Fijo</h4>
+          <div class="grid-inputs-herramienta">
+            <div class="campo">
+              <label for="pf-gx">Función g(x)</label>
+              <input type="text" id="pf-gx" value="(x + 2)^(1/3)" />
+            </div>
+            <div class="campo">
+              <label for="pf-x0">Valor inicial (x₀)</label>
+              <input type="text" id="pf-x0" value="1.5" />
+            </div>
+            <div class="campo">
+              <label for="pf-tol">Error tolerado (Ea%)</label>
+              <input type="text" id="pf-tol" value="0.5" />
+            </div>
+            <div class="campo">
+              <label for="pf-max">Máx. iteraciones</label>
+              <input type="text" id="pf-max" value="12" />
+            </div>
+          </div>
+          <div class="acciones-lobby">
+            <button id="btn-calc-puntofijo" class="btn-primario" type="button">Ejecutar Punto Fijo</button>
+          </div>
+          <div id="m1-proc-puntofijo" class="procedimiento-box"></div>
+          <div id="m1-tabla-puntofijo" class="tabla-wrap"></div>
+          <div id="m1-tabla-graf-puntofijo" class="tabla-wrap"></div>
+          <canvas id="canvas-graf-puntofijo" class="canvas-graf" width="760" height="300"></canvas>
+        </div>
+      </div>
+
+      <!-- ==================== MAPA 2: MATRICES POR APARTADOS ==================== -->
+      <div id="hm-panel-2" class="hm-panel oculto">
+        <div class="ejemplo-box">
+          <h4>Laboratorio de Matrices (100% en Fracciones)</h4>
+
+          <div class="grid-inputs-herramienta">
+            <div class="campo">
+              <label for="mat-tam">Tamaño (n × n)</label>
+              <select id="mat-tam" class="select-oscuro">
+                <option value="2">2 × 2</option>
+                <option value="3" selected>3 × 3</option>
+                <option value="4">4 × 4</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="mat-metodo">Método matricial</label>
+              <select id="mat-metodo" class="select-oscuro">
+                <option value="tipos">1. Tipos de matrices</option>
+                <option value="operaciones">2. Operaciones de matrices</option>
+                <option value="gauss" selected>3. Eliminación de Gauss</option>
+                <option value="gaussjordan">4. Gauss-Jordan</option>
+                <option value="inversa">5. Matriz inversa (A⁻¹)</option>
+                <option value="cramer">6. Regla de Cramer</option>
+                <option value="lu">7. Descomposición LU</option>
+                <option value="jacobi">8. Método de Jacobi</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="m2-sub-operaciones" class="subpanel-metodo oculto">
+            <div class="grid-inputs-herramienta">
+              <div class="campo">
+                <label for="mat-op-tipo">Operación</label>
+                <select id="mat-op-tipo" class="select-oscuro">
+                  <option value="suma">Suma (A + B)</option>
+                  <option value="resta">Resta (A - B)</option>
+                  <option value="multiplicacion">Multiplicación (A · B)</option>
+                  <option value="escalar">Escalar (k · A)</option>
+                  <option value="transpuesta">Transpuesta (Aᵀ)</option>
+                </select>
+              </div>
+              <div id="m2-campo-escalar" class="campo oculto">
+                <label for="mat-escalar">Escalar k (entero o fracción)</label>
+                <input type="text" id="mat-escalar" value="2" />
+              </div>
+            </div>
+          </div>
+
+          <div id="m2-sub-jacobi" class="subpanel-metodo oculto">
+            <div class="grid-inputs-herramienta">
+              <div class="campo">
+                <label for="mat-iter-jacobi">Iteraciones Jacobi</label>
+                <input type="text" id="mat-iter-jacobi" value="5" />
+              </div>
+            </div>
+          </div>
+
+          <div id="m2-sistema-preview" class="sistema-ecuaciones-box oculto"></div>
+
+          <div class="contenedor-matrices-ux">
+            <div id="bloque-matriz-a" class="bloque-matriz-ux">
+              <div class="titulo-matriz-ux">Matriz A</div>
+              <div id="grid-matriz-a" class="grid-celdas-matriz"></div>
+            </div>
+
+            <div id="bloque-matriz-b" class="bloque-matriz-ux oculto">
+              <div class="titulo-matriz-ux">Matriz B</div>
+              <div id="grid-matriz-b" class="grid-celdas-matriz"></div>
+            </div>
+
+            <div id="bloque-vector-rhs" class="bloque-matriz-ux oculto">
+              <div class="titulo-matriz-ux">Vector b (=)</div>
+              <div id="grid-vector-rhs" class="grid-celdas-vector"></div>
+            </div>
+          </div>
+
+          <div class="acciones-lobby">
+            <button id="btn-llenar-ejemplo-mat" class="btn-secundario" type="button">Ejemplo</button>
+            <button id="btn-limpiar-mat" class="btn-secundario" type="button">Limpiar</button>
+            <button id="btn-calc-mat" class="btn-primario" type="button">Resolver</button>
+          </div>
+
+          <div id="m2-proc" class="procedimiento-box"></div>
+          <div id="m2-tabla" class="tabla-wrap"></div>
+          <canvas id="canvas-graf-mat" class="canvas-graf oculto" width="760" height="280"></canvas>
+        </div>
+      </div>
+
+      <!-- ==================== MAPA 3: INTERPOLACIÓN ==================== -->
+      <div id="hm-panel-3" class="hm-panel oculto">
+        <div class="ejemplo-box">
+          <h4>Interpolación (Newton, Lagrange y Lineal)</h4>
+
+          <div class="grid-inputs-herramienta">
+            <div class="campo">
+              <label for="int-metodo">Método</label>
+              <select id="int-metodo" class="select-oscuro">
+                <option value="newton" selected>Interpolación de Newton</option>
+                <option value="lagrange">Interpolación de Lagrange</option>
+                <option value="lineal">Interpolación Lineal</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="int-tab-ini">Valor inicial para tabular</label>
+              <input type="text" id="int-tab-ini" value="-3" />
+            </div>
+            <div class="campo">
+              <label for="int-tab-fin">Valor final para tabular</label>
+              <input type="text" id="int-tab-fin" value="2" />
+            </div>
+          </div>
+
+          <div class="barra-puntos-ux">
+            <strong>Coordenadas (xᵢ, yᵢ):</strong>
+            <button id="btn-agregar-punto" class="btn-pixel" type="button">+ Agregar punto</button>
+            <button id="btn-quitar-punto" class="btn-pixel-oscuro" type="button">- Quitar punto</button>
+          </div>
+
+          <div id="lista-puntos-ux" class="grid-puntos-ux"></div>
+
+          <div class="acciones-lobby">
+            <button id="btn-calc-int" class="btn-primario" type="button">Calcular Polinomio y Tabular</button>
+          </div>
+
+          <div id="m3-proc" class="procedimiento-box"></div>
+          <div id="m3-tabla" class="tabla-wrap"></div>
+          <div id="m3-tabla-tabulacion" class="tabla-wrap"></div>
+          <canvas id="canvas-graf-int" class="canvas-graf" width="760" height="300"></canvas>
+        </div>
+      </div>
+
+      <!-- ==================== MAPA 4: PROGRAMACIÓN LINEAL (MÉTODO GRÁFICO) ==================== -->
+      <div id="hm-panel-4" class="hm-panel oculto">
+        <div class="ejemplo-box">
+          <h4>Programación Lineal (Método Gráfico)</h4>
+          <p class="ayuda-ux">
+            <strong>Modelo Algebraico:</strong> Optimizar <strong>Z = c₁·X₁ + c₂·X₂</strong> sujeto a las restricciones R₁, R₂, R₃ (con <strong>≤</strong> o <strong>≥</strong>) y <strong>X₁, X₂ ≥ 0</strong>.
+          </p>
+
+          <div class="grid-inputs-herramienta">
+            <div class="campo">
+              <label for="pl-tipo">Objetivo</label>
+              <select id="pl-tipo" class="select-oscuro">
+                <option value="max" selected>MÁX Z (Ganancias)</option>
+                <option value="min">MÍN Z (Costos)</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="pl-a">Coeficiente de X₁</label>
+              <input type="text" id="pl-a" value="300" />
+            </div>
+            <div class="campo">
+              <label for="pl-b">Coeficiente de X₂</label>
+              <input type="text" id="pl-b" value="500" />
+            </div>
+          </div>
+
+          <div class="grid-inputs-restriccion" style="margin-top: 10px;">
+            <div class="campo">
+              <label for="pl-c1">R₁: coef. X₁</label>
+              <input type="text" id="pl-c1" value="1" />
+            </div>
+            <div class="campo">
+              <label for="pl-d1">R₁: coef. X₂</label>
+              <input type="text" id="pl-d1" value="0" />
+            </div>
+            <div class="campo">
+              <label for="pl-op1">R₁: signo</label>
+              <select id="pl-op1" class="select-oscuro">
+                <option value="<=" selected>≤</option>
+                <option value=">=">≥</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="pl-r1">R₁: b₁</label>
+              <input type="text" id="pl-r1" value="4" />
+            </div>
+          </div>
+
+          <div class="grid-inputs-restriccion" style="margin-top: 10px;">
+            <div class="campo">
+              <label for="pl-c2">R₂: coef. X₁</label>
+              <input type="text" id="pl-c2" value="0" />
+            </div>
+            <div class="campo">
+              <label for="pl-d2">R₂: coef. X₂</label>
+              <input type="text" id="pl-d2" value="2" />
+            </div>
+            <div class="campo">
+              <label for="pl-op2">R₂: signo</label>
+              <select id="pl-op2" class="select-oscuro">
+                <option value="<=" selected>≤</option>
+                <option value=">=">≥</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="pl-r2">R₂: b₂</label>
+              <input type="text" id="pl-r2" value="12" />
+            </div>
+          </div>
+
+          <div class="grid-inputs-restriccion" style="margin-top: 10px;">
+            <div class="campo">
+              <label for="pl-c3">R₃: coef. X₁</label>
+              <input type="text" id="pl-c3" value="3" />
+            </div>
+            <div class="campo">
+              <label for="pl-d3">R₃: coef. X₂</label>
+              <input type="text" id="pl-d3" value="2" />
+            </div>
+            <div class="campo">
+              <label for="pl-op3">R₃: signo</label>
+              <select id="pl-op3" class="select-oscuro">
+                <option value="<=" selected>≤</option>
+                <option value=">=">≥</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="pl-r3">R₃: b₃</label>
+              <input type="text" id="pl-r3" value="18" />
+            </div>
+          </div>
+
+          <div class="acciones-lobby">
+            <button id="btn-calc-pl" class="btn-primario" type="button">Resolver Región Factible y Vértices</button>
+          </div>
+
+          <div id="m4-proc" class="procedimiento-box"></div>
+          <div id="m4-tabla" class="tabla-wrap"></div>
+          <canvas id="canvas-graf-pl" class="canvas-graf" width="760" height="340"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 7: MUNDO 3D -->
+    <section id="vista-juego3d" class="pantalla-juego oculto">
+      <div class="hud-superior">
+        <div class="hud-info">
+          <span id="hud-nivel" class="etiqueta">MAPA 1 · NIVEL 1 / 5</span>
+          <span id="hud-poder" class="badge-poder">Poder: Ninguno</span>
+        </div>
+        <div class="hud-acciones">
+          <button id="btn-pedir-poder" class="btn-poder" type="button">Pedir Poder (Mate)</button>
+          <button id="btn-salir-juego" class="btn-secundario" type="button">Niveles</button>
+        </div>
+      </div>
+
+      <div id="hud-jefe" class="hud-jefe oculto">
+        <span>JEFE FINAL (BOLA GIGANTE)</span>
+        <div class="barra-vida-fondo">
+          <div id="barra-vida-jefe" class="barra-vida-relleno"></div>
+        </div>
+        <strong id="texto-vida-jefe">100 / 100 HP</strong>
+      </div>
+
+      <div id="lienzo-3d" class="lienzo-3d"></div>
+
+      <div class="controles-ayuda">
+        <span>Mover: <strong>WASD</strong> o <strong>Flechas</strong> · Saltar: <strong>Espacio</strong> · Golpear Jefe: <strong>E</strong> o <strong>Clic</strong></span>
+        <span id="mensaje-juego3d" class="mensaje-juego">¡Llega a la meta dorada para completar el nivel!</span>
+      </div>
+
+      <div id="modal-ejercicio" class="modal-overlay oculto">
+        <div class="modal-tarjeta">
+          <span id="modal-tipo" class="etiqueta">DESAFÍO MATEMÁTICO</span>
+          <h3 id="modal-titulo">Resuelve para continuar</h3>
+          <p id="modal-enunciado" class="modal-enunciado"></p>
+          <p id="modal-pista" class="modal-pista"></p>
+
+          <form id="form-ejercicio" class="formulario">
+            <div class="campo">
+              <label for="respuesta-mate">Tu respuesta (acepta decimales, usa punto o coma)</label>
+              <input
+                type="text"
+                id="respuesta-mate"
+                placeholder="Ej. 0.6 o 4"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="modal-botones">
+              <button type="submit" class="btn-primario">Responder</button>
+              <button type="button" id="btn-cancelar-ejercicio" class="btn-secundario">Cancelar</button>
+            </div>
+          </form>
+          <p id="feedback-ejercicio" class="mensaje"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="auth.js"></script>
+</body>
+</html>
